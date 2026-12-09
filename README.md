@@ -14,8 +14,13 @@ FDE 学习计划的动手练习仓库。每周一个目录（`w01`、`w02` …�
 2. 进入目录，运行当周脚本：
 
    ```powershell
-   cd "$env:USERPROFILE\Desktop\fde-lab"
+   # 切到本仓库（注意路径里有中文，整串要用双引号包起来）
+   cd "$env:USERPROFILE\Desktop\AI时代大航海\AI学习HELLO\fde-lab"
+
+   # 给 Python 长路径起短名
    $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+
+   # 跑第一周脚本
    & $py w01\first_agent.py
    ```
 
