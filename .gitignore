@@ -1,0 +1,15 @@
+# 机密：永远不要提交任何 .env 文件
+.env
+.env.*
+
+# Python 运行产物
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
