@@ -2,6 +2,13 @@
 
 FDE 学习计划的动手练习仓库。每周一个目录（`w01`、`w02` …），放当周跑通的代码。
 
+远程仓库：https://github.com/JCshisi/fde-lab
+
+```powershell
+# 换一台电脑时，先克隆下来（本机访问 GitHub 的 22 端口会被封，故走 443，已写进 ~/.ssh/config）
+git clone git@github.com:JCshisi/fde-lab.git
+```
+
 ## 怎么跑
 
 1. 复制配置模板，填入自己的 key：
