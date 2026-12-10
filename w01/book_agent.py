@@ -67,9 +67,9 @@ def get_attraction(city: str, weather: str) -> str:
         "cloud": f"{city}多云适合去老街区和公园，走走停停不晒。",
         "snow": f"{city}下雪去古建筑最有味道，注意保暖和路滑。",
     }
-    key = weather.strip().lower().split()[0] if weather.strip() else ""
+    weather_text = (weather or "").lower()
     for k, v in rules.items():
-        if k in key:
+        if k in weather_text:          # 整串里搜关键词，不只看第一个词
             return v
     return f"{city}（天气:{weather}）建议先看博物馆，再按现场情况决定户外行程。"
 
