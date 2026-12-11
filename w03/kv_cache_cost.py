@@ -22,7 +22,7 @@ MODELS = [
 ]
 
 
-def per_token_bytes(m, nbytes=2):
+def per_token_bytes(m, nbytes=1):
     """算「每多一个 token，KV Cache 多占多少字节」。
 
     公式：2 × 层数 × 头数 × 每头维度 × 每个数占的字节数
