@@ -16,13 +16,27 @@ from dotenv import load_dotenv
 
 load_dotenv()  # 读 .env，拿模型名 / key / 地址
 
+import httpx
 from openai import OpenAI
 
-# 直接用 openaiSDK：因为它会把 usage 一起返回，token 数是真实计费的数字，
-# 不是估算。这一步顺便为 W03 第 4 条（算 token 成本账）攒数据。
+# 为什么不用默认的 OpenAI()：它会自动读"环境变量"和"系统代理设置"。
+# 如果机器上残留了一个已经关掉的代理软件（比如 127.0.0.1:12000），
+# 请求就会被发去那个没人监听的端口，报 APIConnectionError: Connection error，
+# 而你看代码完全看不出问题——这是最难查的一类故障。
+# trust_env=False = "别读环境里的代理设置，我直连"。
+http_client = httpx.Client(
+    trust_env=False,
+    timeout=httpx.Timeout(60.0, connect=15.0),
+)
+
+# 直接把"环境里有哪些代理变量"打出来，下次出事一眼能看到，不用再猜
+_proxy_env = {k: v for k, v in os.environ.items()
+              if k.lower() in ("http_proxy", "https_proxy", "all_proxy", "no_proxy")}
+
 client = OpenAI(
     api_key=os.getenv("LLM_API_KEY"),
     base_url=os.getenv("LLM_BASE_URL"),
+    http_client=http_client,   # 用上面那个"强制直连"的客户端
 )
 MODEL = os.getenv("LLM_MODEL_ID")
 
@@ -161,7 +175,29 @@ def main():
     print("=" * 72)
     print("提示工程对照实验：同一个任务，5 版 prompt")
     print(f"模型：{MODEL}   temperature 固定 0（差异只来自 prompt）")
+    print(f"环境代理变量：{_proxy_env or '无'}")
+    print("连接方式：强制直连（trust_env=False，不读上面那些代理设置）")
     print("=" * 72)
+
+    # 先自检一次连接：连不上就当场说明原因，
+    # 别让你干等 29 次调用全部失败还不知道错在哪。
+    print("\n[自检] 正在测试 API 连通性 …")
+    try:
+        _r = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": "回复两个字：通了"}],
+            max_tokens=30,
+            temperature=0,
+        )
+        print(f"[自检] 正常，模型回了：{(_r.choices[0].message.content or '').strip()[:20]}")
+    except Exception as e:
+        print(f"[自检] 连接失败：{type(e).__name__}: {e}")
+        print("\n按这个顺序查，八成是第一个：")
+        print("  1. 代理：上面如果列出了 127.0.0.1:xxxx 这类变量，说明有代理软件没开，")
+        print("           把那个软件打开，或者关掉终端里的代理变量再跑")
+        print("  2. 网络：浏览器打开 https://api.deepseek.com 看能不能出页面")
+        print("  3. 余额：登录 platform.deepseek.com 看账户余额是不是 0")
+        return
 
     summary = []
 
