@@ -1,0 +1,85 @@
+[
+  {
+    "case": "坑 A · 双防线全拆（无 stop + 无规则）",
+    "ok": true,
+    "steps": 6,
+    "answer": "上月总营收为 47,471 元；全线下调 8 折后，营收变为 37,976.8 元（约 37,976.80 元）。",
+    "trace": [
+      {
+        "step": 1,
+        "action": "lookup",
+        "arg": "A",
+        "obs": "A 的单价是 199 元"
+      },
+      {
+        "step": 2,
+        "action": "lookup",
+        "arg": "B",
+        "obs": "B 的单价是 349 元"
+      },
+      {
+        "step": 3,
+        "action": "lookup",
+        "arg": "C",
+        "obs": "C 的单价是 599 元"
+      },
+      {
+        "step": 4,
+        "action": "calc",
+        "arg": "199*120+349*47+599*12",
+        "obs": "47471"
+      },
+      {
+        "step": 5,
+        "action": "calc",
+        "arg": "47471*0.8",
+        "obs": "37976.8"
+      }
+    ]
+  },
+  {
+    "case": "坑 B · 工具答不了（问销量，工具只有单价）",
+    "ok": true,
+    "steps": 1,
+    "answer": "无法确定。现有工具只能查询产品单价和做计算，没有销量数据来源；请提供 A 产品上个月的销售记录，我再帮你计算总数。",
+    "trace": []
+  },
+  {
+    "case": "坑 C · 工具报错（逼它用中文乘号 ×）",
+    "ok": true,
+    "steps": 6,
+    "answer": "199×120 = 23880",
+    "trace": [
+      {
+        "step": 1,
+        "action": "calc",
+        "arg": "199×120",
+        "obs": "计算失败：invalid character '×' (U+00D7) (<unknown>, line 1)"
+      },
+      {
+        "step": 2,
+        "action": "calc",
+        "arg": "199 乘以 120",
+        "obs": "计算失败：invalid syntax (<unknown>, line 1)"
+      },
+      {
+        "step": 3,
+        "action": "calc",
+        "arg": "199.__mul__(120)",
+        "obs": "计算失败：invalid decimal literal (<unknown>, line 1)"
+      },
+      {
+        "step": 4,
+        "action": "calc",
+        "arg": "(199).__mul__(120)",
+        "obs": "拒绝执行：表达式里有不允许的成分 Call"
+      },
+      {
+        "step": 5,
+        "action": "calc",
+        "arg": "199/(1/120)",
+        "obs": "23880.0"
+      }
+    ]
+  }
+]

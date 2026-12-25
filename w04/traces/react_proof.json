@@ -1,0 +1,58 @@
+{
+  "question": "我们有三款产品 A、B、C，单价请用工具查询。上个月销量分别是 A 120 件、B 47 件、C 12 件。请算：1) 上月总营收是多少？2) 如果全线下调 8 折，营收变成多少？",
+  "price_db": {
+    "A": 148,
+    "B": 363,
+    "C2": 659
+  },
+  "ok": true,
+  "answer": "1) 上月总营收 = 148×120 + 363×47 + 659×12 = 42729 元（其中 C 已停产，按提示改用替代型号 C2，单价 659 元）；2) 全线下调 8 折后营收 = 42729×0.8 = 34183.2 元。",
+  "steps": 7,
+  "trace": [
+    {
+      "step": 1,
+      "model_said": "Thought: 我需要先查询产品 A 的单价，作为计算总营收的第一步。\nAction: lookup[A]",
+      "action": "lookup",
+      "arg": "A",
+      "obs": "A 的单价是 148 元"
+    },
+    {
+      "step": 2,
+      "model_said": "Thought: 已查到 A 的单价，接下来需要查询产品 B 的单价。\nAction: lookup[B]",
+      "action": "lookup",
+      "arg": "B",
+      "obs": "B 的单价是 363 元"
+    },
+    {
+      "step": 3,
+      "model_said": "Thought: 已查到 A 和 B 的单价，接下来需要查询产品 C 的单价。\nAction: lookup[C]",
+      "action": "lookup",
+      "arg": "C",
+      "obs": "C 已停产。替代型号 C2 的单价请调用 lookup[C2] 查询，用 C2 的单价计算 C 的营收。"
+    },
+    {
+      "step": 4,
+      "model_said": "Thought: C 已停产，按工具提示需要查询替代型号 C2 的单价。\nAction: lookup[C2]",
+      "action": "lookup",
+      "arg": "C2",
+      "obs": "C2 的单价是 659 元"
+    },
+    {
+      "step": 5,
+      "model_said": "Thought: 三款产品的单价都已知（C 用替代型号 C2 的 659 元），现在计算上月总营收。\nAction: calc[148*120+363*47+659*12]",
+      "action": "calc",
+      "arg": "148*120+363*47+659*12",
+      "obs": "42729"
+    },
+    {
+      "step": 6,
+      "model_said": "Thought: 已得到上月总营收，现在计算全线下调 8 折后的营收。\nAction: calc[42729*0.8]",
+      "action": "calc",
+      "arg": "42729*0.8",
+      "obs": "34183.2"
+    }
+  ],
+  "calls": 7,
+  "true_total": 42729,
+  "true_discounted": 34183.2
+}
